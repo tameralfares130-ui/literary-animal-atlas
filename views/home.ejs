@@ -1,0 +1,4 @@
+<%- include('partials/header') %>
+<section class="hero rounded-4 p-5"><div class="hero-copy"><p class="text-uppercase small fw-bold">The world of István Fekete</p><h1 class="display-4 fw-bold">Nature, named in literature.</h1><p class="lead">Explore the animal names, species and novels of the Hungarian writer István Fekete, using the Animal names dataset provided for Web Programming II.</p><a href="/database" class="btn btn-light btn-lg">Explore the database</a></div></section>
+<section class="row g-4 mt-4"><% [['Animals','Discover the names and species of literary animals.'],['Novels','Explore titles, first publication years and publishers.'],['Connections','Find the animals associated with each novel.']].forEach(item=>{ %><div class="col-md-4"><div class="card h-100 p-4"><h2 class="h4"><%= item[0] %></h2><p><%= item[1] %></p></div></div><% }) %></section>
+<%- include('partials/footer') %>
