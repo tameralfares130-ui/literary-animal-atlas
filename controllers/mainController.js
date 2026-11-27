@@ -14,7 +14,9 @@ const flash=(req,res,url,message)=>{
 
 const listAnimals=()=>Animal.find().sort('id').lean();
 
-exports.homeIndex=(req,res)=>res.render('home',{title:'Mainpage'});
+exports.homeIndex=(req,res)=>res.render('home',{
+ title:'Mainpage'
+});
 
 exports.databaseIndex=async(req,res)=>{
  const [animals,novels,connections]=await Promise.all([
@@ -36,7 +38,9 @@ exports.databaseIndex=async(req,res)=>{
  });
 };
 
-exports.registerGet=(req,res)=>res.render('register',{title:'Registration'});
+exports.registerGet=(req,res)=>res.render('register',{
+ title:'Registration'
+});
 
 exports.registerPost=async(req,res)=>{
  const username=String(req.body.username||'').trim();
@@ -45,7 +49,9 @@ exports.registerPost=async(req,res)=>{
  if(!/^[a-zA-Z0-9_.-]{3,40}$/.test(username)||
     password.length<8||
     Buffer.byteLength(password)>72){
-  return flash(req,res,'/register','Use a 3–40 character username and a password of at least 8 characters (maximum 72 bytes).');
+  return flash(req,res,'/register',
+   'Use a 3–40 character username and a password of at least 8 characters (maximum 72 bytes).'
+  );
  }
 
  if(await User.findOne({username}))
@@ -66,7 +72,9 @@ exports.registerPost=async(req,res)=>{
  flash(req,res,'/login','Successful registration! You can log in.');
 };
 
-exports.loginGet=(req,res)=>res.render('login',{title:'Login'});
+exports.loginGet=(req,res)=>res.render('login',{
+ title:'Login'
+});
 
 // Improved server-side login validation
 exports.loginPost=async(req,res)=>{
@@ -112,12 +120,35 @@ exports.contactGet=(req,res)=>res.render('contact',{
  errors:[]
 });
 
+// Improved contact form server-side validation
 exports.contactPost=async(req,res)=>{
  const values={
   name:String(req.body.name||'').trim(),
   email:String(req.body.email||'').trim(),
   text:String(req.body.text||'').trim()
  };
+
+ const errors=[];
+
+ if(values.name.length<2||values.name.length>100){
+  errors.push('Name must contain 2–100 characters.');
+ }
+
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)){
+  errors.push('Please enter a valid email address.');
+ }
+
+ if(values.text.length<10||values.text.length>2000){
+  errors.push('Message must contain 10–2000 characters.');
+ }
+
+ if(errors.length>0){
+  return res.status(400).render('contact',{
+   title:'Contact',
+   values,
+   errors
+  });
+ }
 
  try{
   await Message.create(values);
@@ -138,7 +169,10 @@ exports.contactPost=async(req,res)=>{
 exports.messagesIndex=async(req,res)=>{
  res.render('messages',{
   title:'Messages',
-  messages:await Message.find().sort({createdAt:-1,_id:-1}).lean()
+  messages:await Message.find().sort({
+   createdAt:-1,
+   _id:-1
+  }).lean()
  });
 };
 
