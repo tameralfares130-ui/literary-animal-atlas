@@ -1,1 +1,52 @@
-<%- include('partials/header') %><div class="d-flex justify-content-between align-items-center mb-3"><h1>CRUD – Animals</h1><a class="btn btn-primary" href="/crud/create">Create animal</a></div><p>Animals linked to novels cannot be deleted, preserving the original relationships.</p><div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>ID</th><th>Name</th><th>Species</th><th>Actions</th></tr></thead><tbody><% animals.forEach(a=>{ %><tr><td><%= a.id %></td><td><%= a.aname %></td><td><%= a.species %></td><td><a class="btn btn-sm btn-outline-primary" href="/crud/edit/<%= a._id %>">Edit</a> <form class="d-inline" method="post" action="/crud/delete/<%= a._id %>" onsubmit="return confirm('Delete this animal?')"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr><% }) %></tbody></table></div><%- include('partials/footer') %>
+<%- include('partials/header') %>
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+ <h1>CRUD – Animals</h1><a class="btn btn-primary" href="/crud/create">Create animal</a>
+</div>
+<p>Animals linked to novels cannot be deleted, preserving the original relationships.</p>
+<div class="card p-3 mb-3">
+ <label for="animalSearch" class="form-label">Find an animal by ID, name or species</label>
+ <input id="animalSearch" type="search" class="form-control" placeholder="Search animals">
+ <p id="animalCount" class="small mt-2 mb-0" role="status"><%= animals.length %> animals</p>
+</div>
+<div class="table-responsive">
+ <table class="table table-striped align-middle">
+  <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Species</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+   <% animals.forEach(a=>{ %>
+    <tr data-animal>
+     <td><%= a.id %></td><td><%= a.aname %></td><td><%= a.species %></td>
+     <td><div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-sm btn-outline-primary" href="/crud/edit/<%= a._id %>" aria-label="Edit <%= a.aname %>">Edit</a>
+      <form method="post" action="/crud/delete/<%= a._id %>" data-delete-name="<%= a.aname %>">
+       <input type="hidden" name="_csrf" value="<%= csrf %>">
+       <button class="btn btn-sm btn-outline-danger" aria-label="Delete <%= a.aname %>">Delete</button>
+      </form>
+     </div></td>
+    </tr>
+   <% }) %>
+  </tbody>
+ </table>
+</div>
+<p id="emptyAnimals" class="alert alert-info" <%= animals.length?'hidden':'' %>>No matching animals.</p>
+<script>
+const rows=document.querySelectorAll('[data-animal]');
+const search=document.getElementById('animalSearch');
+search.addEventListener('input',()=>{
+ const query=search.value.trim().toLocaleLowerCase();
+ let count=0;
+ rows.forEach(row=>{
+  const content=Array.from(row.cells).slice(0,3).map(cell=>cell.textContent).join(' ');
+  const match=content.toLocaleLowerCase().includes(query);
+  row.hidden=!match;
+  if(match) count++;
+ });
+ document.getElementById('animalCount').textContent=count+' of '+rows.length+' animals';
+ document.getElementById('emptyAnimals').hidden=count!==0;
+});
+document.querySelectorAll('[data-delete-name]').forEach(form=>{
+ form.addEventListener('submit',event=>{
+  if(!confirm('Delete '+form.dataset.deleteName+'?')) event.preventDefault();
+ });
+});
+</script>
+<%- include('partials/footer') %>

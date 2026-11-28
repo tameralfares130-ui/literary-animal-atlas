@@ -1,1 +1,33 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><%= title %> | Literary Animal Atlas</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="/css/style.css" rel="stylesheet"></head><body><header><nav class="navbar navbar-expand-lg navbar-dark container"><a class="navbar-brand fw-bold" href="/">Literary Animal Atlas</a><button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse" id="nav"><div class="navbar-nav ms-auto"><a class="nav-link" href="/">Mainpage</a><a class="nav-link" href="/database">Database</a><a class="nav-link" href="/contact">Contact</a><% if(user){ %><a class="nav-link" href="/messages">Messages</a><a class="nav-link" href="/graph">Graph</a><% if(user.role==='admin'){ %><a class="nav-link" href="/crud">CRUD</a><% } %><form method="post" action="/logout" class="d-flex align-items-center"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-outline-light btn-sm">Logout (<%= user.username %>)</button></form><% }else{ %><a class="nav-link" href="/login">Login</a><a class="nav-link" href="/register">Registration</a><% } %></div></div></nav></header><main class="container py-5"><% if(message){ %><div class="alert alert-info" role="status"><%= message %></div><% } %>
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title><%= title %> | Literary Animal Atlas</title>
+ <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/flatly/bootstrap.min.css" rel="stylesheet">
+ <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<a class="visually-hidden-focusable skip-link" href="#mainContent">Skip to content</a>
+<header>
+ <nav class="navbar navbar-expand-lg navbar-dark container" data-bs-theme="dark" aria-label="Main navigation">
+  <a class="navbar-brand fw-bold" href="/">Literary Animal Atlas</a>
+  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="nav">
+   <div class="navbar-nav ms-auto gap-lg-1">
+    <% const links=[['/','Mainpage'],['/database','Database'],['/contact','Contact']]; %>
+    <% if(user){ links.push(['/messages','Messages'],['/graph','Graph']); if(user.role==='admin') links.push(['/crud','CRUD']); }else{ links.push(['/login','Login'],['/register','Registration']); } %>
+    <% links.forEach(link=>{ %>
+     <a class="nav-link <%= title===link[1]?'active':'' %>" href="<%= link[0] %>" <% if(title===link[1]){ %>aria-current="page"<% } %>><%= link[1] %></a>
+    <% }) %>
+    <% if(user){ %>
+     <form method="post" action="/logout" class="d-flex align-items-center mt-2 mt-lg-0">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-outline-light btn-sm">Logout (<%= user.username %>)</button>
+     </form>
+    <% } %>
+   </div>
+  </div>
+ </nav>
+</header>
+<main id="mainContent" class="container py-4 py-md-5">
+ <% if(message){ %><div class="alert alert-info" role="status"><%= message %></div><% } %>
