@@ -1,1 +1,37 @@
-<%- include('partials/header') %><h1>Messages</h1><p>Newest messages first. Times are UTC.</p><% if(!messages.length){ %><p>No messages yet.</p><% } %><% messages.forEach(m=>{ %><article class="card p-4 mb-3"><h2 class="h5"><%= m.name %></h2><time class="text-muted" datetime="<%= m.createdAt.toISOString() %>"><%= m.createdAt.toISOString().replace('T',' ').slice(0,19) %> UTC</time><p class="message-text mt-3"><%= m.text %></p></article><% }) %><%- include('partials/footer') %>
+<%- include('partials/header') %>
+<h1>Messages</h1>
+<p>Newest messages first. Times are UTC.</p>
+<% if(messages.length){ %>
+ <div class="card p-3 mb-3">
+  <label for="messageSearch" class="form-label">Search by name or message</label>
+  <input id="messageSearch" type="search" class="form-control" placeholder="Search messages">
+  <p id="messageCount" class="small mt-2 mb-0" role="status"><%= messages.length %> messages</p>
+ </div>
+ <% messages.forEach(m=>{ %>
+  <article class="card p-3 p-md-4 mb-3" data-message>
+   <h2 class="h5 message-name"><%= m.name %></h2>
+   <time class="text-muted small" datetime="<%= m.createdAt.toISOString() %>"><%= m.createdAt.toISOString().replace('T',' ').slice(0,19) %> UTC</time>
+   <p class="message-text mt-3 mb-0"><%= m.text %></p>
+  </article>
+ <% }) %>
+ <p id="noMatches" class="alert alert-info" hidden>No matching messages.</p>
+ <script>
+ const search=document.getElementById('messageSearch');
+ const articles=document.querySelectorAll('[data-message]');
+ search.addEventListener('input',()=>{
+  const query=search.value.trim().toLocaleLowerCase();
+  let count=0;
+  articles.forEach(article=>{
+   const content=article.querySelector('.message-name').textContent+' '+article.querySelector('.message-text').textContent;
+   const match=content.toLocaleLowerCase().includes(query);
+   article.hidden=!match;
+   if(match) count++;
+  });
+  document.getElementById('messageCount').textContent=count+' of '+articles.length+' messages';
+  document.getElementById('noMatches').hidden=count!==0;
+ });
+ </script>
+<% }else{ %>
+ <p class="alert alert-info">No messages yet.</p>
+<% } %>
+<%- include('partials/footer') %>
