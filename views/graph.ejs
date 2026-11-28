@@ -1,1 +1,48 @@
-<%- include('partials/header') %><h1>Graph</h1><p>Number of animals of each species, calculated from MongoDB.</p><div class="card p-4" style="height:<%= Math.max(420,labels.length*24) %>px"><canvas id="chart" data-labels="<%= JSON.stringify(labels) %>" data-counts="<%= JSON.stringify(counts) %>"></canvas></div><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script>const canvas=document.getElementById('chart');new Chart(canvas,{type:'bar',data:{labels:JSON.parse(canvas.dataset.labels),datasets:[{label:'Animals',data:JSON.parse(canvas.dataset.counts),backgroundColor:'#287d79'}]},options:{responsive:true,indexAxis:'y',maintainAspectRatio:false,scales:{x:{beginAtZero:true,ticks:{precision:0}}}}});</script><%- include('partials/footer') %>
+<%- include('partials/header') %>
+<h1>Graph</h1>
+<p>Number of animals of each species, calculated from MongoDB.</p>
+<% if(labels.length){ %>
+ <div class="row g-3 mb-3">
+  <div class="col-12 col-sm-6"><div class="card p-3"><span>Total animals</span><strong class="fs-3"><%= counts.reduce((sum,n)=>sum+n,0) %></strong></div></div>
+  <div class="col-12 col-sm-6"><div class="card p-3"><span>Species represented</span><strong class="fs-3"><%= labels.length %></strong></div></div>
+ </div>
+ <div class="card p-3 mb-3">
+  <label for="chartLimit" class="form-label">Species to display</label>
+  <select id="chartLimit" class="form-select mb-3">
+   <option value="10">Top 10</option><option value="20">Top 20</option><option value="all" selected>All species</option>
+  </select>
+  <div id="chartContainer" style="position:relative;height:<%= Math.max(300,labels.length*30) %>px">
+   <canvas id="chart" role="img" aria-label="Horizontal bar chart of animal species; numerical data follows" data-labels="<%= JSON.stringify(labels) %>" data-counts="<%= JSON.stringify(counts) %>"></canvas>
+  </div>
+  <p id="chartUnavailable" class="alert alert-info" hidden>Chart unavailable. The full data table is below.</p>
+ </div>
+ <details class="card p-3" open>
+  <summary class="fw-bold">Species data table</summary>
+  <div class="table-responsive mt-2"><table class="table table-striped"><thead><tr><th scope="col">Species</th><th scope="col">Animals</th></tr></thead><tbody>
+  <% labels.forEach((label,i)=>{ %><tr><td><%= label %></td><td><%= counts[i] %></td></tr><% }) %>
+  </tbody></table></div>
+ </details>
+ <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+ <script>
+ const canvas=document.getElementById('chart');
+ const labels=JSON.parse(canvas.dataset.labels);
+ const counts=JSON.parse(canvas.dataset.counts);
+ const limit=document.getElementById('chartLimit');
+ const container=document.getElementById('chartContainer');
+ if(typeof Chart==='undefined'){
+  container.hidden=true;
+  limit.disabled=true;
+  document.getElementById('chartUnavailable').hidden=false;
+ }else{
+  const chart=new Chart(canvas,{type:'bar',data:{labels:labels.slice(),datasets:[{label:'Animals',data:counts.slice(),backgroundColor:'#287d79'}]},options:{responsive:true,indexAxis:'y',maintainAspectRatio:false,scales:{x:{beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{display:false}}}});
+  limit.addEventListener('change',()=>{
+   const count=limit.value==='all'?labels.length:Number(limit.value);
+   chart.data.labels=labels.slice(0,count);
+   chart.data.datasets[0].data=counts.slice(0,count);
+   container.style.height=Math.max(300,chart.data.labels.length*30)+'px';
+   chart.update();
+  });
+ }
+ </script>
+<% }else{ %><p class="alert alert-info">No animals to display.</p><% } %>
+<%- include('partials/footer') %>
