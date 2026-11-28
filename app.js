@@ -4,14 +4,23 @@ const express = require('express');
 const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const connectDB = require('./config/db');
+const mongoose = require('mongoose');
 const path = require('path');
 const crypto = require('crypto');
 const app = express();
+if (!process.env.MONGO_URI || !process.env.SESSION_SECRET) {
+ console.error('MONGO_URI and SESSION_SECRET must be configured.');
+ process.exit(1);
+}
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({extended:false}));
 app.use(express.static(path.join(__dirname,'public')));
+app.get('/health',(req,res)=>{
+ const ready=mongoose.connection.readyState===1;
+ res.status(ready?200:503).type('text').send(ready?'OK':'Database unavailable');
+});
 app.use(session({secret:process.env.SESSION_SECRET,resave:false,saveUninitialized:false,store:MongoStore.create({mongoUrl:process.env.SESSION_MONGO_URI || process.env.MONGO_URI}),cookie:{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production'}}));
 app.use((req,res,next)=>{
  res.locals.user=req.session.user;
